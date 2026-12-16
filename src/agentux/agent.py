@@ -217,6 +217,9 @@ class Agent:
         self.skills.register_skill_class("reasoning", ReasoningSkill)
         self.skills.register_skill_class("self_improvement", SelfImprovementSkill)
         self.skills.register_skill_class("marketplace_integration", MarketplaceIntegrationSkill)
+        # Auto-initialize built-in skills lazily on first skill access.
+        self._skills_initialized = False
+
         # Developer Platform integrations: Checkpoints, Subagents, Repomap, SessionStore
         from .checkpoint import CheckpointManager
         from .repomap import RepoMap
@@ -239,6 +242,27 @@ class Agent:
             self.addons = AddonManager(working_dir=work_root)
         except Exception:
             self.addons = None
+
+    def _ensure_skills_initialized(self) -> None:
+        """Initialize built-in skills lazily (needs a running event loop)."""
+        if self._skills_initialized:
+            return
+        self._skills_initialized = True
+        import asyncio
+        try:
+            loop = asyncio.get_running_loop()
+            loop.create_task(self._init_skills())
+        except RuntimeError:
+            # No running loop yet; skills will initialize on first access.
+            pass
+
+    async def _init_skills(self) -> None:
+        """Initialize built-in skills."""
+        for name in ["reasoning", "self_improvement", "marketplace_integration"]:
+            try:
+                self.skills.load_skill(name)
+            except Exception:
+                pass
 
     def reset(self) -> None:
         """Clear the conversation, keeping configuration and tools."""
@@ -430,13 +454,21 @@ class Agent:
     # ------------------------------------------------------------------
     # Conversation state
     # ------------------------------------------------------------------
-    def _emit(self, role: str, text: str) -> None:
+    def _emit(self, role: str, text: str) -> str:
         if self.on_event and text:
             try:
                 self.on_event(role, text)
             except Exception:
                 # Display must never break the run.
                 pass
+        # Lua addons observe every event and may rewrite it
+        if self.addons is not None and text:
+            try:
+                text = self.addons.on_event(role, text)
+            except Exception:
+                # Addons must never break the run.
+                pass
+        return text
 
     def _ensure_system_prompt(
         self,
@@ -695,6 +727,7 @@ class Agent:
 
     async def run(self, prompt: str, interactive: bool = False) -> str:
         """Run one user request to completion and return the final answer."""
+        self._ensure_skills_initialized()
         if self.addons is not None:
             self.addons.start()
             prompt = self.addons.mutate_prompt(prompt)
@@ -811,9 +844,10 @@ class Agent:
             self.answer_streamed = bool(self.on_text)
             self.last_steps = step
 
-            self._emit("assistant", answer)
+            # Let addons rewrite the final answer before emitting it once.
             if self.addons is not None:
                 answer = self.addons.on_answer(answer)
+            self._emit("assistant", answer)
             return answer
 
         self.last_steps = step

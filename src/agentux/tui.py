@@ -1188,7 +1188,7 @@ class _Pane:
     def __init__(self, tui: Tui) -> None:
         self.tui = tui
         self.stick = True
-        self.scroll_offset: Optional[int] = None
+        self.scroll_offset: int = 0
         self._window: Optional[Window] = None
 
     def fragments(self) -> List[Tuple[str, str]]:
@@ -1227,29 +1227,28 @@ class _Pane:
         return window
 
     def _desired_scroll(self, window: "Window") -> int:
-        """The scroll offset that puts the last rendered line at the bottom, or current manual offset."""
+        """The scroll offset that puts the last rendered line at the bottom,
+        or the current manual offset when the user has scrolled away."""
         try:
             info = window.render_info
             if info is None:
-                return self.scroll_offset if self.scroll_offset is not None else 0
-            height = info.window_height
+                return self.scroll_offset
+            height = max(1, info.window_height)
             content_lines = getattr(info, "ui_content", None)
             if content_lines is None:
-                return self.scroll_offset if self.scroll_offset is not None else 0
+                return self.scroll_offset
             total = content_lines.line_count
             max_scroll = max(0, total - height)
 
-            if self.stick or self.scroll_offset is None:
+            if self.stick or self.scroll_offset >= max_scroll:
+                # Stick to bottom: always show the newest lines.
                 self.scroll_offset = max_scroll
                 return max_scroll
 
-            clamped = max(0, min(max_scroll, self.scroll_offset))
-            if clamped >= max_scroll:
-                self.stick = True
-                self.scroll_offset = max_scroll
-            return clamped
+            # User has manually scrolled: keep their offset.
+            return max(0, min(max_scroll, self.scroll_offset))
         except Exception:
-            return self.scroll_offset if self.scroll_offset is not None else 0
+            return self.scroll_offset
 
     def scroll_up(self, lines: int = 4) -> None:
         if self._window is None:
@@ -1257,16 +1256,16 @@ class _Pane:
         try:
             info = self._window.render_info
             if info is not None:
-                height = info.window_height
+                height = max(1, info.window_height)
                 content_lines = getattr(info, "ui_content", None)
                 total = content_lines.line_count if content_lines else 100
                 max_scroll = max(0, total - height)
             else:
                 max_scroll = 1000
 
-            current = max_scroll if (self.stick or self.scroll_offset is None) else self.scroll_offset
             self.stick = False
-            self.scroll_offset = max(0, current - lines)
+            self.scroll_offset = max(0, self.scroll_offset - lines)
+            self.scroll_offset = min(self.scroll_offset, max_scroll)
             self._window.vertical_scroll = self.scroll_offset
             self._window.invalidate()
         except Exception:
@@ -1278,22 +1277,18 @@ class _Pane:
         try:
             info = self._window.render_info
             if info is not None:
-                height = info.window_height
+                height = max(1, info.window_height)
                 content_lines = getattr(info, "ui_content", None)
                 total = content_lines.line_count if content_lines else 100
                 max_scroll = max(0, total - height)
             else:
                 max_scroll = 1000
 
-            current = max_scroll if (self.stick or self.scroll_offset is None) else self.scroll_offset
-            new_scroll = current + lines
-            if new_scroll >= max_scroll:
+            self.scroll_offset = min(max_scroll, self.scroll_offset + lines)
+            if self.scroll_offset >= max_scroll:
                 self.stick = True
                 self.scroll_offset = max_scroll
-                self._window.vertical_scroll = max_scroll
-            else:
-                self.scroll_offset = new_scroll
-                self._window.vertical_scroll = new_scroll
+            self._window.vertical_scroll = self.scroll_offset
             self._window.invalidate()
         except Exception:
             pass
@@ -1319,7 +1314,7 @@ class _Pane:
 
     def scroll_to_end(self) -> None:
         self.stick = True
-        self.scroll_offset = None
+        self.scroll_offset = 0
         if self._window is None:
             return
         try:

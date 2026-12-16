@@ -1041,6 +1041,194 @@ async def _show_skills_help(context: CommandContext) -> None:
     context.console.print(Panel(help_text, title="Skills Help", border_style=BORDER_SUBTLE))
 
 
+async def cmd_addon(context: CommandContext, argument: str) -> bool:
+    """Manage Lua addons (prefixer, guard, audit, ...)."""
+    agent = context.agent
+
+    if not argument.strip():
+        await _show_addon_overview(context, agent)
+        return True
+
+    args = argument.strip().split()
+    command = args[0].lower() if args else ""
+
+    if command == "list":
+        await _list_addons(context, agent)
+    elif command == "reload":
+        await _reload_addons(context, agent)
+    elif command == "info" and len(args) > 1:
+        addon_name = args[1]
+        await _show_addon_info(context, agent, addon_name)
+    elif command == "enable" and len(args) > 1:
+        await _toggle_addon(context, agent, args[1], True)
+    elif command == "disable" and len(args) > 1:
+        await _toggle_addon(context, agent, args[1], False)
+    else:
+        await _show_addon_help(context)
+
+    return True
+
+
+async def _show_addon_overview(context: CommandContext, agent: Any) -> None:
+    """Show loaded Lua addons."""
+    from rich.table import Table
+    from rich.panel import Panel
+    from rich.text import Text
+
+    context.console.print()
+
+    addons = agent.addons
+    if not addons:
+        context.console.print("[yellow]Lua addon system not available (lupa not installed).[/yellow]")
+        context.console.print()
+        context.console.print(
+            Panel(
+                Text("Install lupa to enable Lua addons:\n  pip install lupa"),
+                title="Addon System",
+                border_style=BORDER_SUBTLE,
+            )
+        )
+        return
+
+    addon_list = addons.list_addons()
+
+    table = Table(show_header=True, header_style="bold magenta")
+    table.add_column("Addon", style="dim", width=20)
+    table.add_column("Version", width=10)
+    table.add_column("Hooks", width=40)
+
+    for info in addon_list:
+        hooks_str = ", ".join(info.hooks) if info.hooks else "none"
+        table.add_row(info.name, info.version, hooks_str)
+
+    context.console.print(table)
+    context.console.print(f"[dim]Total: {len(addon_list)} addon(s)[/dim]")
+    context.console.print()
+
+    help_text = Text()
+    help_text.append("Addon Commands:\n", style="bold")
+    help_text.append("addon list          - List all loaded addons\n", style="dim")
+    help_text.append("addon info <name>   - Show addon details\n", style="dim")
+    help_text.append("addon reload        - Reload all addons from disk\n", style="dim")
+    help_text.append("addon enable <name> - Enable an addon\n", style="dim")
+    help_text.append("addon disable <name>- Disable an addon\n", style="dim")
+    help_text.append("\nAddon files live in ~/.agentux/addons/ and ./agentux/.agentux/addons/", style="dim")
+
+    context.console.print(Panel(help_text, title="Addon Help", border_style=BORDER_SUBTLE))
+
+
+async def _list_addons(context: CommandContext, agent: Any) -> None:
+    """List loaded Lua addons."""
+    await _show_addon_overview(context, agent)
+
+
+async def _reload_addons(context: CommandContext, agent: Any) -> None:
+    """Reload all Lua addons from disk."""
+    from rich.panel import Panel
+    from rich.text import Text
+
+    context.console.print()
+
+    if not agent.addons:
+        context.console.print("[red]Addon system not available[/red]")
+        return
+
+    agent.addons.load_all()
+    count = len(agent.addons)
+    context.console.print(
+        Panel(
+            Text(f"Reloaded {count} addon(s) from disk."),
+            title="Addon Reload",
+            border_style="green",
+        )
+    )
+
+
+async def _show_addon_info(context: CommandContext, agent: Any, addon_name: str) -> None:
+    """Show details for a specific addon."""
+    from rich.panel import Panel
+    from rich.text import Text
+
+    context.console.print()
+
+    if not agent.addons:
+        context.console.print("[red]Addon system not available[/red]")
+        return
+
+    for info in agent.addons.list_addons():
+        if info.name == addon_name:
+            info_text = Text()
+            info_text.append(f"Name: {info.name}\n", style="bold")
+            info_text.append(f"Version: {info.version}\n")
+            info_text.append(f"Path: {info.path}\n")
+            info_text.append(f"Hooks: {', '.join(info.hooks) if info.hooks else 'none'}\n")
+            context.console.print(
+                Panel(info_text, title=f"Addon: {addon_name}", border_style=BORDER)
+            )
+            return
+
+    context.console.print(f"[yellow]Addon '{addon_name}' not found[/yellow]")
+
+
+async def _toggle_addon(context: CommandContext, agent: Any, addon_name: str, enable: bool) -> None:
+    """Enable or disable a Lua addon."""
+    from rich.panel import Panel
+    from rich.text import Text
+
+    context.console.print()
+
+    if not agent.addons:
+        context.console.print("[red]Addon system not available[/red]")
+        return
+
+    # AddonManager doesn't support per-addon enable/disable yet; reload is the
+    # closest equivalent. We just inform the user.
+    status = "enabled" if enable else "disabled"
+    context.console.print(
+        Panel(
+            Text(f"Per-addon enable/disable coming soon. Use 'addon reload' to refresh all addons.\n"
+                 f"Current state: {count_addons(agent.addons)} addon(s) loaded."),
+            title=f"Addon {status}",
+            border_style="yellow",
+        )
+    )
+
+
+def count_addons(addons) -> int:
+    try:
+        return len(addons)
+    except Exception:
+        return 0
+
+
+async def _show_addon_help(context: CommandContext) -> None:
+    """Show addon help."""
+    from rich.text import Text
+    from rich.panel import Panel
+
+    help_text = Text()
+    help_text.append("Addon Commands:\n\n", style="bold")
+    help_text.append("addon                  - List all loaded addons\n", style="dim")
+    help_text.append("addon info <name>      - Show addon details\n", style="dim")
+    help_text.append("addon reload           - Reload all addons from disk\n", style="dim")
+    help_text.append("addon enable <name>    - Enable an addon\n", style="dim")
+    help_text.append("addon disable <name>   - Disable an addon\n", style="dim")
+    help_text.append("\nAddon files live in:\n", style="bold")
+    help_text.append("  ~/.agentux/addons/\n", style="dim")
+    help_text.append("  ./agentux/.agentux/addons/\n", style="dim")
+    help_text.append("\nExample addon (prefix.lua):\n", style="bold")
+    help_text.append('  agentux.register({\n', style="dim")
+    help_text.append('    name = "prefixer",\n', style="dim")
+    help_text.append('    version = "1.0",\n', style="dim")
+    help_text.append('    on_prompt = function(p) return "[work] " .. p end,\n', style="dim")
+    help_text.append('  })\n', style="dim")
+
+    context.console.print()
+    context.console.print(
+        Panel(help_text, title="Addon Help", border_style=BORDER_SUBTLE)
+    )
+
+
 async def cmd_commit(context: CommandContext, argument: str) -> bool:
     """Stage changes and record a git commit."""
     import subprocess
@@ -1456,6 +1644,7 @@ def register_builtins() -> None:
     register(Command("reset", "Clear the conversation and start over", cmd_reset, ("clear",)))
     register(Command("exit", "Quit Agentux", cmd_exit, ("quit", "q")))
     register(Command("skills", "Manage and execute Agentux skills", cmd_skills, ()))
+    register(Command("addon", "Manage Lua addons (prefixer, guard, audit, ...)", cmd_addon, ()))
     register(Command("commit", "Stage changes and create a git commit", cmd_commit, ()))
     register(Command("diff", "Show unstaged or staged git diff", cmd_diff, ()))
     register(Command("status", "Show git branch and working tree status", cmd_status, ()))
