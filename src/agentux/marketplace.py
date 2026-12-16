@@ -385,7 +385,184 @@ def _default_catalogue() -> List[MarketplaceItem]:
             tags=["productivity", "organization", "task-management"],
             version="1.0.0",
             license="MIT"
-        )
+        ),
+        MarketplaceItem(
+            id="memory",
+            name="memory",
+            type=MarketplaceItemType.SKILL,
+            title="Memory Skill",
+            description="Provides persistent memory/knowledge graph capabilities.",
+            author="agentux-community",
+            source="https://github.com/agentux-community/skills/tree/main/memory",
+            entry={
+                "skill": {
+                    "module": "agentux_community.skills.memory:memory_skill",
+                    "args": ""
+                }
+            },
+            tags=["memory", "knowledge", "persistence"],
+            version="1.0.0",
+            license="MIT"
+        ),
+        MarketplaceItem(
+            id="refactor",
+            name="refactor",
+            type=MarketplaceItemType.SKILL,
+            title="Refactor Skill",
+            description="Automated code refactoring across multiple files.",
+            author="agentux-community",
+            source="https://github.com/agentux-community/skills/tree/main/refactor",
+            entry={
+                "skill": {
+                    "module": "agentux_community.skills.refactor:refactor_skill",
+                    "args": ""
+                }
+            },
+            tags=["refactor", "code-modification", "ast"],
+            version="1.0.0",
+            license="MIT"
+        ),
+        # MCP Servers
+        MarketplaceItem(
+            id="moondream",
+            name="moondream",
+            type=MarketplaceItemType.MCP_SERVER,
+            title="Moondream MCP Server",
+            description="Vision-language MCP server for image understanding and visual question answering.",
+            author="moondream",
+            source="https://github.com/moondream/mcp-server",
+            entry={
+                "mcp": {
+                    "config": {
+                        "command": "npx",
+                        "args": ["-y", "@moondream/mcp-server"]
+                    }
+                }
+            },
+            tags=["vision", "multimodal", "images", "ocr"],
+            version="0.1.0",
+            license="MIT"
+        ),
+        MarketplaceItem(
+            id="postgres",
+            name="postgres",
+            type=MarketplaceItemType.MCP_SERVER,
+            title="PostgreSQL MCP Server",
+            description="Read/write access to PostgreSQL databases via MCP.",
+            author="modelcontextprotocol",
+            source="https://github.com/modelcontextprotocol/servers/tree/main/src/postgres",
+            entry={
+                "mcp": {
+                    "config": {
+                        "command": "npx",
+                        "args": ["-y", "@modelcontextprotocol/server-postgres"]
+                    }
+                }
+            },
+            tags=["database", "postgres", "sql", "storage"],
+            version="0.1.0",
+            license="MIT"
+        ),
+        MarketplaceItem(
+            id="sqlite",
+            name="sqlite",
+            type=MarketplaceItemType.MCP_SERVER,
+            title="SQLite MCP Server",
+            description="Read/write access to SQLite databases via MCP.",
+            author="modelcontextprotocol",
+            source="https://github.com/modelcontextprotocol/servers/tree/main/src/sqlite",
+            entry={
+                "mcp": {
+                    "config": {
+                        "command": "npx",
+                        "args": ["-y", "@modelcontextprotocol/server-sqlite"]
+                    }
+                }
+            },
+            tags=["database", "sqlite", "sql", "storage"],
+            version="0.1.0",
+            license="MIT"
+        ),
+        MarketplaceItem(
+            id="github",
+            name="github",
+            type=MarketplaceItemType.MCP_SERVER,
+            title="GitHub MCP Server",
+            description="Read/write access to GitHub repositories, issues, pull requests, and more.",
+            author="modelcontextprotocol",
+            source="https://github.com/modelcontextprotocol/servers/tree/main/src/github",
+            entry={
+                "mcp": {
+                    "config": {
+                        "command": "npx",
+                        "args": ["-y", "@modelcontextprotocol/server-github"]
+                    }
+                }
+            },
+            tags=["github", "ci", "collaboration", "issues", "prs"],
+            version="0.1.0",
+            license="MIT"
+        ),
+        MarketplaceItem(
+            id="brave-search",
+            name="brave-search",
+            type=MarketplaceItemType.MCP_SERVER,
+            title="Brave Search MCP Server",
+            description="Web search via Brave Search API through MCP.",
+            author="modelcontextprotocol",
+            source="https://github.com/modelcontextprotocol/servers/tree/main/src/brave-search",
+            entry={
+                "mcp": {
+                    "config": {
+                        "command": "npx",
+                        "args": ["-y", "@modelcontextprotocol/server-brave-search"]
+                    }
+                }
+            },
+            tags=["search", "web", "research"],
+            version="0.1.0",
+            license="MIT"
+        ),
+        MarketplaceItem(
+            id="sequential-thinking",
+            name="sequential-thinking",
+            type=MarketplaceItemType.MCP_SERVER,
+            title="Sequential Thinking MCP Server",
+            description="Dynamic and reflective thinking process through MCP.",
+            author="modelcontextprotocol",
+            source="https://github.com/modelcontextprotocol/servers/tree/main/src/sequential-thinking",
+            entry={
+                "mcp": {
+                    "config": {
+                        "command": "npx",
+                        "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+                    }
+                }
+            },
+            tags=["reasoning", "planning", "thinking"],
+            version="0.1.0",
+            license="MIT"
+        ),
+        MarketplaceItem(
+            id="everything",
+            name="everything",
+            type=MarketplaceItemType.MCP_SERVER,
+            title="Everything MCP Server",
+            description="Test server exposing all MCP capabilities.",
+            author="modelcontextprotocol",
+            source="https://github.com/modelcontextprotocol/servers/tree/main/src/everything",
+            entry={
+                "mcp": {
+                    "config": {
+                        "command": "npx",
+                        "args": ["-y", "@modelcontextprotocol/server-everything"]
+                    }
+                }
+            },
+            tags=["testing", "demo", "all-capabilities"],
+            version="0.1.0",
+            license="MIT"
+        ),
     ]
 
 
