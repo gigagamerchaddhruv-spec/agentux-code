@@ -1,5 +1,5 @@
 -- timer.lua --
--- Times every tool call and reports slow ones.
+-- Times every tool call and reports slow ones (>2s).
 
 local TIMINGS = {}
 

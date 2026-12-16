@@ -213,6 +213,8 @@ class Agent:
         from .skills.self_improvement import SelfImprovementSkill
         from .skills.marketplace_integration import MarketplaceIntegrationSkill
         from .skills.web_search import WebSearchSkill, FileSummarizerSkill, TodoSkill
+        from .skills.skill_generator import SkillGeneratorSkill
+        from .skills.code_reviewer import CodeReviewerSkill
         self.skills = SkillManager(self)
         # Register built-in skills
         self.skills.register_skill_class("reasoning", ReasoningSkill)
@@ -221,6 +223,8 @@ class Agent:
         self.skills.register_skill_class("web_search", WebSearchSkill)
         self.skills.register_skill_class("file_summarizer", FileSummarizerSkill)
         self.skills.register_skill_class("todo", TodoSkill)
+        self.skills.register_skill_class("skill_generator", SkillGeneratorSkill)
+        self.skills.register_skill_class("code_reviewer", CodeReviewerSkill)
         # Auto-initialize built-in skills lazily on first skill access.
         self._skills_initialized = False
 

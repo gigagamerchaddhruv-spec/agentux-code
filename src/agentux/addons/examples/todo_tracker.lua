@@ -1,6 +1,6 @@
 -- todo_tracker.lua --
--- Tracks todo mentions in answers and prompts, building a running checklist.
--- Looks for phrases like "TODO:", "FIXME:", "TODO(task)" in tool results.
+-- Tracks TODO mentions in answers and prompts, building a running checklist.
+-- Looks for phrases like "TODO:", "FIXME:" in tool results and answers.
 
 local TODOS = {}
 
@@ -21,7 +21,7 @@ end
 agentux.register({
   name = "todo_tracker",
   version = "1.0",
-  description = "Tracks TODO/FIXME mentions from tool results into a running checklist.",
+  description = "Tracks TODO/FIXME mentions from tool results into a checklist.",
 
   on_tool_result = function(name, result)
     scan(result)

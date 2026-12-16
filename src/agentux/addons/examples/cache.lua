@@ -37,17 +37,14 @@ agentux.register({
       return result
     end
 
-    -- Reconstruct the key from the call (we don't have args here, so store by result hash)
-    -- Simplest approach: just cache by result content hash
-    local hash = tostring(result):sub(1, 50)
-    local k = "result:" .. hash
+    -- Cache by result content hash
+    local k = "result:" .. tostring(result):sub(1, 50)
     CACHE[k] = result
 
     -- Enforce max entries
     local count = 0
     for _ in pairs(CACHE) do count = count + 1 end
     if count > MAX_ENTRIES then
-      -- Remove oldest entry (crude but effective)
       for k2 in pairs(CACHE) do
         CACHE[k2] = nil
         break
