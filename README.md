@@ -1,9 +1,10 @@
 # Agentux
 
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org)
-[![Tests](https://img.shields.io/badge/tests-519%20passing-brightgreen.svg)](https://github.com/agentux/agentux/actions)
+[![Tests](https://img.shields.io/badge/tests-547%20passing-brightgreen.svg)](https://github.com/agentux/agentux/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Ollama](https://img.shields.io/badge/ollama-supported-orange.svg)](https://ollama.com)
+[![PyPI](https://img.shields.io/pypi/v/agentux-code.svg)](https://pypi.org/project/agentux-code/)
 
 ```
  █████╗  ██████╗ ███████╗███╗   ██╗████████╗██╗   ██╗██╗  ██╗
@@ -67,6 +68,14 @@ agentux.register({
 ```
 
 Available hooks: `on_start`, `on_prompt`, `on_system_prompt`, `on_tool_call`, `on_tool_result`, `on_answer`, `on_event`. Addons can also block tool calls or rewrite their arguments.
+
+Included addons: `prefixer`, `guard` (blocks destructive commands), `audit` (logs everything), `timer` (times tool calls), `summarize` (truncates long output), `redact` (masks secrets), `echo`, `todo_tracker`, `rate_limiter`, `cache`.
+
+---
+
+**Skills.** Built-in skills extend Agentux's capabilities: `reasoning` (task decomposition), `self_improvement`, `marketplace_integration`, `web_search`, `file_summarizer`, `todo`. Use `/skills` to list/execute/install skills.
+
+**MCP Servers.** Connect to any MCP-compatible server: `filesystem`, `git`, `github`, `postgres`, `sqlite`, `brave-search`, `sequential-thinking`, `everything`, `moondream` (vision), and more. Configure in `~/.config/agentux/mcp.json` or `<workspace>/.agentux/mcp.json`.
 
 ---
 

@@ -563,6 +563,69 @@ def _default_catalogue() -> List[MarketplaceItem]:
             version="0.1.0",
             license="MIT"
         ),
+        # CursorTouch macOS MCP Server - macOS only (for Agentux AND Claude)
+        MarketplaceItem(
+            id="macos-mcp",
+            name="macos-mcp",
+            type=MarketplaceItemType.MCP_SERVER,
+            title="macOS MCP Server (CursorTouch)",
+            description="macOS system automation and control via MCP. macOS only.",
+            author="cursortouch",
+            source="https://github.com/cursortouch/macos-mcp",
+            entry={
+                "mcp": {
+                    "config": {
+                        "command": "npx",
+                        "args": ["-y", "@cursortouch/macos-mcp"]
+                    }
+                }
+            },
+            tags=["macos", "automation", "system", "apple-script"],
+            version="0.1.0",
+            license="MIT"
+        ),
+        # Windows MCP Server
+        MarketplaceItem(
+            id="windows-mcp",
+            name="windows-mcp",
+            type=MarketplaceItemType.MCP_SERVER,
+            title="Windows MCP Server",
+            description="Windows system automation and control via MCP. Windows only.",
+            author="modelcontextprotocol",
+            source="https://github.com/modelcontextprotocol/servers/tree/main/src/windows",
+            entry={
+                "mcp": {
+                    "config": {
+                        "command": "npx",
+                        "args": ["-y", "@modelcontextprotocol/server-windows"]
+                    }
+                }
+            },
+            tags=["windows", "automation", "system", "powershell"],
+            version="0.1.0",
+            license="MIT"
+        ),
+        # Linux MCP Server
+        MarketplaceItem(
+            id="linux-mcp",
+            name="linux-mcp",
+            type=MarketplaceItemType.MCP_SERVER,
+            title="Linux MCP Server",
+            description="Linux system automation and control via MCP. Linux only.",
+            author="modelcontextprotocol",
+            source="https://github.com/modelcontextprotocol/servers/tree/main/src/linux",
+            entry={
+                "mcp": {
+                    "config": {
+                        "command": "npx",
+                        "args": ["-y", "@modelcontextprotocol/server-linux"]
+                    }
+                }
+            },
+            tags=["linux", "automation", "system", "bash"],
+            version="0.1.0",
+            license="MIT"
+        ),
     ]
 
 

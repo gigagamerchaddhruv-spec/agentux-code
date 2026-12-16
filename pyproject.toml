@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentux"
+name = "agentux-code"
 version = "0.1.0"
-description = "A terminal-native, provider-agnostic AI coding agent"
+description = "A terminal-native, provider-agnostic AI coding agent with an autonomous Solo research engine"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }

@@ -1,12 +1,12 @@
 -- timer.lua --
--- Times tool calls and logs how long each takes.
+-- Times every tool call and reports slow ones.
 
 local TIMINGS = {}
 
 agentux.register({
   name = "timer",
   version = "1.0",
-  description = "Times every tool call and reports slow ones.",
+  description = "Times every tool call and reports slow ones (>2s).",
 
   on_tool_call = function(name, args)
     TIMINGS[name] = os.clock()
